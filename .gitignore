@@ -13,3 +13,6 @@ dist/
 # Imágenes subidas en desarrollo: contenido del usuario, no código.
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# Estado local del CLI de Netlify
+.netlify/

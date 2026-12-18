@@ -86,6 +86,9 @@ cd infraestructura/postgres
 cp .env.example .env
 docker compose up -d
 cd ../..
+# ⚠️ Windows PowerShell: fuerza UTF-8 en la tubería o las tildes se cargan como «?»
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
 Get-Content infraestructura/db/schema.sql | docker compose -f infraestructura/postgres/docker-compose.yml exec -T db psql -U notas -d notas
 Get-Content infraestructura/db/seed.sql   | docker compose -f infraestructura/postgres/docker-compose.yml exec -T db psql -U notas -d notas
 
@@ -106,6 +109,9 @@ Alternativa todo-en-Docker (sin pasos 1-2):
 ```bash
 docker compose up -d --build       # db + api desde el Dockerfile
 # cargar esquema y datos contra la BD del stack:
+# ⚠️ Windows PowerShell: fuerza UTF-8 en la tubería o las tildes se cargan como «?»
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
 Get-Content infraestructura/db/schema.sql | docker compose exec -T db psql -U notas -d notas
 Get-Content infraestructura/db/seed.sql   | docker compose exec -T db psql -U notas -d notas
 ```

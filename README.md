@@ -49,7 +49,10 @@ cd infraestructura/postgres
 cp .env.example .env
 docker compose up -d
 cd ../..
-# cargar esquema y datos de ejemplo
+# ⚠️ En Windows PowerShell: sin estas dos líneas, las tildes/ñ se cargan como
+# «?» (PS 5.1 envía la tubería a programas externos en ASCII por defecto).
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
 Get-Content infraestructura/db/schema.sql | docker compose -f infraestructura/postgres/docker-compose.yml exec -T db psql -U notas -d notas
 Get-Content infraestructura/db/seed.sql   | docker compose -f infraestructura/postgres/docker-compose.yml exec -T db psql -U notas -d notas
 

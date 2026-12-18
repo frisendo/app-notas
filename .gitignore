@@ -1,0 +1,15 @@
+# Dependencias: se regeneran con `npm install` (backend y frontend).
+node_modules/
+
+# Builds de producción.
+dist/
+
+# Variables de entorno con valores reales. Las plantillas `.env.example`
+# sí se versionan.
+.env
+.env.*
+!.env.example
+
+# Imágenes subidas en desarrollo: contenido del usuario, no código.
+backend/uploads/*
+!backend/uploads/.gitkeep

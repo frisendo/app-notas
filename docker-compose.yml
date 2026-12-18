@@ -1,0 +1,48 @@
+# Lección 24: stack completo en contenedores — Postgres + API.
+# El backend se empaqueta con su Dockerfile (build: ./backend) y habla con
+# Postgres por la red interna de Docker usando el nombre del servicio (db)
+# como host — no localhost, que dentro del contenedor sería el mismo contenedor.
+#
+#   docker compose up -d --build     → levanta db + api
+#   curl http://localhost:3000/notas → CRUD contra el stack
+#
+# Postgres NO expone su puerto al exterior: solo la API sale (3000).
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-notas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambia_esto_en_local}
+      POSTGRES_DB: ${POSTGRES_DB:-notas}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      # La API depende de que Postgres acepte conexiones: el healthcheck lo
+      # mide y `depends_on.condition` hace que la API espere a que esté sano.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-notas} -d ${POSTGRES_DB:-notas}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-3000}:3000"
+    environment:
+      # El host es `db`, el nombre del servicio en esta red de compose.
+      DATABASE_URL: postgres://${POSTGRES_USER:-notas}:${POSTGRES_PASSWORD:-cambia_esto_en_local}@db:5432/${POSTGRES_DB:-notas}
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # Las imágenes subidas viven en el volumen, no en la imagen: si
+      # reconstruyes la API, no se pierden.
+      - api_uploads:/app/uploads
+
+volumes:
+  db_data:
+  api_uploads:

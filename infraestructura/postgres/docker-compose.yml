@@ -1,0 +1,18 @@
+# Postgres 16 en un contenedor (Lección 3). Se levanta UNA vez y queda
+# disponible para todo el módulo: los datos persisten en el volumen `db_data`,
+# así que apagar y encender el contenedor no borra nada.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-notas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambia_esto_en_local}
+      POSTGRES_DB: ${POSTGRES_DB:-notas}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:

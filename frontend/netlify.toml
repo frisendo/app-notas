@@ -1,0 +1,12 @@
+# Configuración de Netlify para el frontend. El panel lee este archivo en cada
+# despliegue: build estándar de Vite y la carpeta dist como raíz pública.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# La app es una sola página: cualquier ruta desconocida devuelve index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
